@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Connect - Socket Test</title>
+</head>
+<body>
+  <h1>Secure Connect - Socket.IO Test</h1>
+
+  <input id="token" type="password" placeholder="Paste JWT token">
+  <button id="connect">Connect Socket</button>
+
+  <h3 id="status">Disconnected</h3>
+  <h3>Received Events</h3>
+  <pre id="events"></pre>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let socket;
+
+    document.getElementById("connect").onclick = () => {
+      const token = document.getElementById("token").value.trim();
+
+      if (!token) {
+        alert("Please enter your JWT token");
+        return;
+      }
+
+      if (socket) socket.disconnect();
+
+      socket = io({
+        auth: { token }
+      });
+
+      socket.on("connect", () => {
+        document.getElementById("status").textContent =
+          "Connected: " + socket.id;
+      });
+
+      socket.on("connection:ready", (data) => {
+        document.getElementById("events").textContent +=
+          "READY: " + JSON.stringify(data) + "\n";
+      });
+
+      socket.on("note:created", (data) => {
+        document.getElementById("events").textContent +=
+          "NOTE CREATED: " + JSON.stringify(data) + "\n";
+      });
+
+      socket.on("note:updated", (data) => {
+        document.getElementById("events").textContent +=
+          "NOTE UPDATED: " + JSON.stringify(data) + "\n";
+      });
+
+      socket.on("note:deleted", (data) => {
+        document.getElementById("events").textContent +=
+          "NOTE DELETED: " + JSON.stringify(data) + "\n";
+      });
+
+      socket.on("connect_error", (error) => {
+        document.getElementById("status").textContent =
+          "Connection Error: " + error.message;
+      });
+
+      socket.on("disconnect", () => {
+        document.getElementById("status").textContent = "Disconnected";
+      });
+    };
+  </script>
+</body>
+</html>
